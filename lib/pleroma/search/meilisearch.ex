@@ -88,7 +88,7 @@ defmodule Pleroma.Search.Meilisearch do
   end
 
   defp maybe_fetch(activities, user, search_query, options) do
-    located = maybe_locate_apid(user, search_query, options)
+    located = maybe_locate_apid(search_query, user, options)
 
     if located != nil do
       [located | activities]
