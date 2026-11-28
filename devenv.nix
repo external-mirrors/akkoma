@@ -20,6 +20,14 @@
         enable = true;
       };
     };
+
+    python = {
+      enable = true;
+      venv = {
+        enable = true;
+        requirements = ./docs/requirements.txt;
+      };
+    };
   };
 
   services.postgres = {

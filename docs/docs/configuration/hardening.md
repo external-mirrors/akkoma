@@ -106,3 +106,29 @@ Ensures that the service process and all its children can never gain new privile
 > Recommended value: `~CAP_SYS_ADMIN`
 
 Drops the sysadmin capability from the daemon.
+
+## Firewalls
+
+As with any internet-exposed service, it is imperative that you keep people away from parts of your
+server that they should not be accessing.
+
+It is recommended that you install a firewall daemon, such as `ufw` or `firewalld` to prevent external actors from
+reaching unexpected ports. The following rules should be all that is needed to run akkoma successfully:
+
+=== "UFW"
+
+    ```sh
+    sudo ufw allow http
+    sudo ufw allow https
+    # if you're running this via ssh, make sure you allow ssh as well before reloading
+    sudo ufw reload
+    ```
+    
+=== "Firewalld"
+
+    ```sh
+    sudo firewall-cmd --permanent --zone=public --add-service=http
+    sudo firewall-cmd --permanent --zone=public --add-service=https
+    # if you're running this via ssh, make sure you allow ssh as well before reloading
+    sudo firewall-cmd --reload
+    ```
