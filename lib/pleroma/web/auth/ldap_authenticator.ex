@@ -35,6 +35,11 @@ defmodule Pleroma.Web.Auth.LDAPAuthenticator do
     end
   end
 
+  # An LDAP simple bind with a DN and an empty password is an unauthenticated bind
+  # (RFC 4513 5.1.2). Some directories, Active Directory by default, answer it with
+  # success, so an empty password must never reach the directory.
+  defp ldap_user(_name, password) when password in [nil, ""], do: {:error, :invalid_credentials}
+
   defp ldap_user(name, password) do
     ldap = Pleroma.Config.get(:ldap, [])
     host = Keyword.get(ldap, :host, "localhost")
