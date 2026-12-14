@@ -800,7 +800,8 @@ defmodule Pleroma.User do
     |> put_ap_id_and_display_uri()
     |> unique_constraint(:ap_id)
     |> put_in_and_outbox()
-    |> put_following_and_follower_and_featured_address()
+    |> put_following_and_follower_address()
+    |> put_featured_address()
     |> put_private_key()
   end
 
@@ -864,7 +865,8 @@ defmodule Pleroma.User do
     |> put_ap_id_and_display_uri()
     |> unique_constraint(:ap_id)
     |> put_in_and_outbox()
-    |> put_following_and_follower_and_featured_address()
+    |> put_following_and_follower_address()
+    |> put_featured_address()
     |> put_private_key()
   end
 
@@ -904,21 +906,23 @@ defmodule Pleroma.User do
 
   defp put_in_and_outbox(%{valid?: false} = changeset), do: changeset
 
-  defp put_following_and_follower_and_featured_address(
-         %{valid?: true, changes: initdata} = changeset
-       ) do
+  defp put_following_and_follower_address(%{valid?: true, changes: initdata} = changeset) do
     followers = generate_ap_followers(initdata)
     following = generate_ap_following(initdata)
-    featured = generate_ap_featured_collection(initdata)
 
     changeset
     |> put_change(:follower_address, followers)
     |> put_change(:following_address, following)
-    |> put_change(:featured_address, featured)
   end
 
-  defp put_following_and_follower_and_featured_address(%{valid?: false} = changeset),
-    do: changeset
+  defp put_following_and_follower_address(%{valid?: false} = changeset), do: changeset
+
+  defp put_featured_address(%{valid?: true, changes: initdata} = changeset) do
+    featured = generate_ap_featured_collection(initdata)
+    put_change(changeset, :featured_address, featured)
+  end
+
+  defp put_featured_address(%{valid?: false} = changeset), do: changeset
 
   defp put_private_key(%{valid?: true} = changeset) do
     ap_id = get_field(changeset, :ap_id)
