@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## UNRELEASED
+
+### Fixed
+- fixed new installs (since 3.20.0) not generating and thus rendering in- and outboxes for internal actors.
+    This broke federation forsuch new isntalls with soeme strict implementations, notably newer Mastodon versions.
+
+
 ## 2026.09 (3.21)
 
 ### Added

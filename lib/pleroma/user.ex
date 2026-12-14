@@ -2149,6 +2149,7 @@ defmodule Pleroma.User do
       },
       ap_id: uri
     )
+    |> put_in_and_outbox()
     |> put_private_key()
     |> then(fn c ->
       if Keyword.get(opts, :follow_ids, false) do
