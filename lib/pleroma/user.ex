@@ -2749,15 +2749,6 @@ defmodule Pleroma.User do
     end
   end
 
-  def set_invisible(user, invisible) do
-    params = %{invisible: invisible}
-
-    user
-    |> cast(params, [:invisible])
-    |> validate_required([:invisible])
-    |> update_and_set_cache()
-  end
-
   def sanitize_html(%User{} = user) do
     sanitize_html(user, nil)
   end
