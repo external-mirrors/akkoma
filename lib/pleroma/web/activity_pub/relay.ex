@@ -17,11 +17,7 @@ defmodule Pleroma.Web.ActivityPub.Relay do
 
   @spec get_actor() :: User.t() | nil
   def get_actor,
-    do:
-      User.get_or_create_service_actor_by_ap_id(ap_id(), @nickname,
-        followable: true,
-        following: true
-      )
+    do: User.get_or_create_service_actor_by_ap_id(ap_id(), @nickname, follow_ids: true)
 
   @spec follow(String.t()) :: {:ok, Activity.t()} | {:error, any()}
   def follow(target_instance) do

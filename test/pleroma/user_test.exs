@@ -65,10 +65,7 @@ defmodule Pleroma.UserTest do
                ap_id: ^uri,
                follower_address: ^followers_uri
              } =
-               User.get_or_create_service_actor_by_ap_id(uri, "relay",
-                 followable: true,
-                 following: true
-               )
+               User.get_or_create_service_actor_by_ap_id(uri, "relay", follow_ids: true)
 
       assert capture_log(fn ->
                refute User.get_or_create_service_actor_by_ap_id("/relay", "relay")

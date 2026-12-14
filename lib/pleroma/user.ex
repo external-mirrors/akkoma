@@ -2140,28 +2140,25 @@ defmodule Pleroma.User do
   @spec create_service_actor(String.t(), String.t(), Keyword.t()) ::
           {:ok, User.t()} | {:error, Ecto.Changeset.t()}
   defp create_service_actor(uri, nickname, opts) do
-    %User{
-      invisible: true,
-      local: true,
-      ap_id: uri,
-      nickname: nickname,
-      actor_type: "Application",
-      follower_address:
-        if Keyword.get(opts, :followable, false) do
-          uri <> "/followers"
-        else
-          nil
-        end,
-      following_address:
-        if Keyword.get(opts, :following, false) do
-          uri <> "/following"
-        else
-          nil
-        end
-    }
-    |> change
+    change(
+      %User{
+        invisible: true,
+        local: true,
+        nickname: nickname,
+        actor_type: "Application"
+      },
+      ap_id: uri
+    )
     |> put_private_key()
+    |> then(fn c ->
+      if Keyword.get(opts, :follow_ids, false) do
+        put_following_and_follower_address(c)
+      else
+        c
+      end
+    end)
     |> unique_constraint(:nickname, name: :users_casefolded_nickname_index)
+    |> unique_constraint(:ap_id)
     |> Repo.insert()
     |> set_cache()
   end
