@@ -159,7 +159,7 @@ defmodule Pleroma.Factory do
   end
 
   def note_factory(attrs \\ %{}) do
-    text = sequence(:text, &"This is :moominmamma: note #{&1}")
+    text = attrs[:text] || sequence(:text, &"This is :moominmamma: note #{&1}")
 
     user = attrs[:user] || insert(:user)
 

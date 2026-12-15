@@ -3,8 +3,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 defmodule Pleroma.Search.MeilisearchTest do
-  require Pleroma.Constants
-
   use Pleroma.DataCase, async: false
   @moduletag :mocked
   use Oban.Testing, repo: Pleroma.Repo
@@ -13,9 +11,34 @@ defmodule Pleroma.Search.MeilisearchTest do
   import Tesla.Mock
   import Mock
 
+  alias Pleroma.Object
   alias Pleroma.Search.Meilisearch
   alias Pleroma.Web.CommonAPI
   alias Pleroma.Workers.SearchIndexingWorker
+
+  defp mock_single_search_result(query, hits, status \\ 200) do
+    # Mock the HTTP response for a meilisearch search
+    Tesla.Mock.mock(fn
+      %{
+        method: :post,
+        url: "http://127.0.0.1:7700/indexes/objects/search",
+        body: body
+      } ->
+        case Jason.decode!(body) do
+          # If we search for "swamp", we get the mocked post
+          %{"q" => ^query} ->
+            json(%{"hits" => hits}, status: status)
+
+          # Otherwise, we get no hits
+          _ ->
+            json(%{"hits" => []}, status: 200)
+        end
+    end)
+  end
+
+  defp to_search_data(object_or_activity) do
+    Meilisearch.object_to_search_data(Object.normalize(object_or_activity))
+  end
 
   describe "meilisearch" do
     setup do: clear_config([Pleroma.Search, :module], Meilisearch)
@@ -33,6 +56,63 @@ defmodule Pleroma.Search.MeilisearchTest do
     ) do
       Tesla.Mock.mock(fn env -> apply(HttpRequestMock, :request, [env]) end)
       {:ok, context}
+    end
+
+    test "search finds something, with a logged in user" do
+      # Mock a user and an activity
+      user = insert(:user)
+
+      {:ok, activity} =
+        CommonAPI.post(
+          user,
+          %{
+            status: "guys i just don&#39;t wanna leave the swamp",
+            visibility: "public"
+          }
+        )
+
+      mock_single_search_result("swamp", [to_search_data(activity)])
+
+      # Assume we got 1 result and unpack it. It should match.
+      [result] = Meilisearch.search(user, "swamp", limit: 40)
+
+      assert result.id == activity.id
+    end
+
+    test "search finds something, when unauthenticated" do
+      # Mock a user and an activity
+      user = insert(:user)
+
+      {:ok, activity} =
+        CommonAPI.post(
+          user,
+          %{
+            status: "guys i just don&#39;t wanna leave the swamp",
+            visibility: "public"
+          }
+        )
+
+      mock_single_search_result("swamp", [to_search_data(activity)])
+
+      # Assume we got 1 result and unpack it. It should match.
+      # But this time, there is no user.
+      [result] = Meilisearch.search(nil, "swamp", limit: 40)
+
+      assert result.id == activity.id
+    end
+
+    test "search finds a post by its AP ID" do
+      note = insert(:note, text: "not self referencing!")
+      create = insert(:note_activity, note: note)
+
+      user = insert(:user, local: true)
+
+      mock_single_search_result(note.data["id"], [])
+
+      for u <- [nil, user] do
+        [result] = Meilisearch.search(u, note.data["id"], limit: 5)
+        assert result.id == create.id
+      end
     end
 
     test "indexes a local post on creation" do
