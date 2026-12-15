@@ -72,33 +72,9 @@ Per [`docs/installation/optional/media_graphics_packages.md`](optional/media_gra
     ```
 
 ## Setup
-### Configuring PostgreSQL
-#### (Optional) Installing RUM indexes
-
-!!! warning
-    It is recommended to use PostgreSQL v11 or newer. We have seen some minor issues with lower PostgreSQL versions.
-
-RUM indexes are an alternative indexing scheme that is not included in PostgreSQL by default. You can read more about them on the [Configuration page](../configuration/cheatsheet.md#rum-indexing-for-full-text-search). They are completely optional and most of the time are not worth it, especially if you are running a single user instance (unless you absolutely need ordered search results).
-
-=== "Alpine"
-    ```
-    apk add git build-base postgresql-dev
-    git clone https://github.com/postgrespro/rum /tmp/rum
-    cd /tmp/rum
-    make USE_PGXS=1
-    make USE_PGXS=1 install
-    cd
-    rm -r /tmp/rum
-    ```
-
-=== "Debian/Ubuntu"
-    ```
-    # Available only on Buster/19.04
-    apt install postgresql-11-rum
-    ```
-
-#### (Optional) Performance configuration
-It is encouraged to check [Optimizing your PostgreSQL performance](../configuration/postgresql.md) document, for tips on PostgreSQL tuning.
+### (Optional) Performance configuration
+It is highly encouraged to check [Optimizing your PostgreSQL performance](../configuration/postgresql.md) document, for tips on PostgreSQL tuning.
+The database is Akkoma’s main bottleneck!
 
 Restart PostgreSQL to apply configuration changes:
 

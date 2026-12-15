@@ -800,7 +800,8 @@ defmodule Pleroma.User do
     |> put_ap_id_and_display_uri()
     |> unique_constraint(:ap_id)
     |> put_in_and_outbox()
-    |> put_following_and_follower_and_featured_address()
+    |> put_following_and_follower_address()
+    |> put_featured_address()
     |> put_private_key()
   end
 
@@ -864,7 +865,8 @@ defmodule Pleroma.User do
     |> put_ap_id_and_display_uri()
     |> unique_constraint(:ap_id)
     |> put_in_and_outbox()
-    |> put_following_and_follower_and_featured_address()
+    |> put_following_and_follower_address()
+    |> put_featured_address()
     |> put_private_key()
   end
 
@@ -904,21 +906,23 @@ defmodule Pleroma.User do
 
   defp put_in_and_outbox(%{valid?: false} = changeset), do: changeset
 
-  defp put_following_and_follower_and_featured_address(
-         %{valid?: true, changes: initdata} = changeset
-       ) do
+  defp put_following_and_follower_address(%{valid?: true, changes: initdata} = changeset) do
     followers = generate_ap_followers(initdata)
     following = generate_ap_following(initdata)
-    featured = generate_ap_featured_collection(initdata)
 
     changeset
     |> put_change(:follower_address, followers)
     |> put_change(:following_address, following)
-    |> put_change(:featured_address, featured)
   end
 
-  defp put_following_and_follower_and_featured_address(%{valid?: false} = changeset),
-    do: changeset
+  defp put_following_and_follower_address(%{valid?: false} = changeset), do: changeset
+
+  defp put_featured_address(%{valid?: true, changes: initdata} = changeset) do
+    featured = generate_ap_featured_collection(initdata)
+    put_change(changeset, :featured_address, featured)
+  end
+
+  defp put_featured_address(%{valid?: false} = changeset), do: changeset
 
   defp put_private_key(%{valid?: true} = changeset) do
     ap_id = get_field(changeset, :ap_id)
@@ -2136,28 +2140,26 @@ defmodule Pleroma.User do
   @spec create_service_actor(String.t(), String.t(), Keyword.t()) ::
           {:ok, User.t()} | {:error, Ecto.Changeset.t()}
   defp create_service_actor(uri, nickname, opts) do
-    %User{
-      invisible: true,
-      local: true,
-      ap_id: uri,
-      nickname: nickname,
-      actor_type: "Application",
-      follower_address:
-        if Keyword.get(opts, :followable, false) do
-          uri <> "/followers"
-        else
-          nil
-        end,
-      following_address:
-        if Keyword.get(opts, :following, false) do
-          uri <> "/following"
-        else
-          nil
-        end
-    }
-    |> change
+    change(
+      %User{
+        invisible: true,
+        local: true,
+        nickname: nickname,
+        actor_type: "Application"
+      },
+      ap_id: uri
+    )
+    |> put_in_and_outbox()
     |> put_private_key()
+    |> then(fn c ->
+      if Keyword.get(opts, :follow_ids, false) do
+        put_following_and_follower_address(c)
+      else
+        c
+      end
+    end)
     |> unique_constraint(:nickname, name: :users_casefolded_nickname_index)
+    |> unique_constraint(:ap_id)
     |> Repo.insert()
     |> set_cache()
   end
@@ -2747,15 +2749,6 @@ defmodule Pleroma.User do
     else
       err -> err
     end
-  end
-
-  def set_invisible(user, invisible) do
-    params = %{invisible: invisible}
-
-    user
-    |> cast(params, [:invisible])
-    |> validate_required([:invisible])
-    |> update_and_set_cache()
   end
 
   def sanitize_html(%User{} = user) do
