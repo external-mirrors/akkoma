@@ -168,6 +168,22 @@ defmodule Pleroma.Web.TwitterAPI.TwitterAPITest do
       assert invite.used == true
     end
 
+    test "returns error on missing" do
+      data = %{
+        :username => "GrimReaper",
+        :email => "death@reapers.afterlife",
+        :fullname => "Reaper Grim",
+        :bio => "Your time has come",
+        :password => "scythe",
+        :confirm => "scythe"
+      }
+
+      {:error, msg} = TwitterAPI.register_user(data)
+
+      assert msg == "Missing token"
+      refute User.get_cached_by_nickname("GrimReaper")
+    end
+
     test "returns error on invalid token" do
       data = %{
         :username => "GrimReaper",
@@ -252,7 +268,7 @@ defmodule Pleroma.Web.TwitterAPI.TwitterAPITest do
     test "returns an error on overdue date", %{data: data} do
       {:ok, invite} = UserInviteToken.create_invite(%{expires_at: Date.add(Date.utc_today(), -1)})
 
-      data = Map.put(data, "token", invite.token)
+      data = Map.put(data, :token, invite.token)
 
       {:error, msg} = TwitterAPI.register_user(data)
 

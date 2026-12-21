@@ -12,6 +12,8 @@ defmodule Pleroma.Web.TwitterAPI.TwitterAPI do
   alias Pleroma.User
   alias Pleroma.UserInviteToken
 
+  require Logger
+
   def register_user(params, opts \\ []) do
     fallback_language = Gettext.get_locale()
 
@@ -36,14 +38,38 @@ defmodule Pleroma.Web.TwitterAPI.TwitterAPI do
   end
 
   defp create_user_with_invite(params, opts) do
-    with %{token: token} when is_binary(token) <- params,
-         %UserInviteToken{} = invite <- Repo.get_by(UserInviteToken, %{token: token}),
-         true <- UserInviteToken.valid_invite?(invite) do
+    token = Map.get(params, :token)
+
+    with {_, true} <- {:has_token, is_binary(token)},
+         {_, %UserInviteToken{} = invite} <-
+           {:real_token, Repo.get_by(UserInviteToken, %{token: token})},
+         {_, true} <- {:valid, UserInviteToken.valid_invite?(invite)} do
       UserInviteToken.update_usage!(invite)
       create_user(params, opts)
     else
-      nil -> {:error, "Invalid token"}
-      _ -> {:error, "Expired token"}
+      {:has_token, _} ->
+        Logger.warning(
+          "Rejecting registration attempt without invite token! " <>
+            inspect(Map.take(params, [:nickname, :email, :registration_reason]))
+        )
+
+        {:error, "Missing token"}
+
+      {:real_token, _} ->
+        Logger.warning(
+          "Rejecting registration using hallucinated invite token #{inspect(token)}! " <>
+            inspect(Map.take(params, [:nickname, :email, :registration_reason]))
+        )
+
+        {:error, "Invalid token"}
+
+      {:valid, _} ->
+        Logger.warning(
+          "Rejecting registration attempt with expired invite token #{inspect(token)}! " <>
+            inspect(Map.take(params, [:nickname, :email, :registration_reason]))
+        )
+
+        {:error, "Expired token"}
     end
   end
 
