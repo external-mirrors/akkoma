@@ -94,8 +94,9 @@ defmodule Pleroma.Web.OAuth.OAuthController do
 
   defp maybe_reuse_token(conn, params, _user), do: do_authorize(conn, params)
 
-  defp do_authorize(%Plug.Conn{} = conn, params) do
-    app = Repo.get_by(App, client_id: params["client_id"])
+  defp do_authorize(%Plug.Conn{} = conn, %{"client_id" => client_id} = params)
+       when is_binary(client_id) do
+    app = Repo.get_by(App, client_id: client_id)
     available_scopes = (app && app.scopes) || []
     scopes = Scopes.fetch_scopes(params, available_scopes)
 
@@ -127,6 +128,8 @@ defmodule Pleroma.Web.OAuth.OAuthController do
       view_module: OAuthView
     })
   end
+
+  defp do_authorize(%Plug.Conn{} = conn, _), do: {:error, :unprocessable_content}
 
   defp handle_existing_authorization(
          %Plug.Conn{assigns: %{token: %Token{} = token}} = conn,
