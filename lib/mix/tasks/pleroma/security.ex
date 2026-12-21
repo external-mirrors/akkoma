@@ -9,8 +9,6 @@ defmodule Mix.Tasks.Pleroma.Security do
 
   alias Pleroma.Config
 
-  require Logger
-
   @shortdoc """
   Security-related tasks, like e.g. checking for signs past exploits were abused.
   """

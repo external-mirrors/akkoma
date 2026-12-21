@@ -12,8 +12,6 @@ defmodule Pleroma.Emoji do
   alias Pleroma.Emoji.Combinations
   alias Pleroma.Emoji.Loader
 
-  require Logger
-
   @ets __MODULE__.Ets
   @ets_options [
     :set,

@@ -22,8 +22,6 @@ defmodule Pleroma.Notification do
   import Ecto.Query
   import Ecto.Changeset
 
-  require Logger
-
   @type t :: %__MODULE__{}
 
   @include_muted_option :with_muted

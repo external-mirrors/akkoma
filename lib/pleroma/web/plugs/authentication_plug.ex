@@ -11,8 +11,6 @@ defmodule Pleroma.Web.Plugs.AuthenticationPlug do
 
   import Plug.Conn
 
-  require Logger
-
   def init(options), do: options
 
   def call(%{assigns: %{user: %User{}}} = conn, _), do: conn

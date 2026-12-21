@@ -10,8 +10,6 @@ defmodule Pleroma.Web.WebFinger.Schema do
   alias Pleroma.Web.Endpoint
   alias Pleroma.Web.Federator.Publisher
   alias Pleroma.XmlBuilder
-  require Jason
-  require Logger
 
   def host_meta do
     base_url = Endpoint.url()

@@ -21,7 +21,6 @@ defmodule Pleroma.Web.ActivityPub.Utils do
 
   use Pleroma.Web, :verified_routes
 
-  require Logger
   require Pleroma.Constants
 
   @supported_object_types [

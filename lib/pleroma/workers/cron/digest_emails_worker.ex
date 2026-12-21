@@ -16,8 +16,6 @@ defmodule Pleroma.Workers.Cron.DigestEmailsWorker do
 
   import Ecto.Query
 
-  require Logger
-
   @impl Oban.Worker
   def perform(_job) do
     config = Config.get([:email_notifications, :digest])

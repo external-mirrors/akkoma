@@ -15,7 +15,6 @@ defmodule Pleroma.Web.ActivityPub.UserView do
   alias Pleroma.Web.WebFinger
 
   require Ecto.Query
-  require Pleroma.Web.ActivityPub.Transmogrifier
 
   defp maybe_put(map, _, nil), do: map
   defp maybe_put(map, k, v), do: Map.put(map, k, v)

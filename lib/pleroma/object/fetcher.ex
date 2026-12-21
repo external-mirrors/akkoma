@@ -18,7 +18,6 @@ defmodule Pleroma.Object.Fetcher do
   alias Pleroma.Web.Federator
 
   require Logger
-  require Pleroma.Constants
 
   @moduledoc """
   This module deals with correctly fetching Acitivity Pub objects in a safe way.
