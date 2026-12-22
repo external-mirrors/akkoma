@@ -129,7 +129,11 @@ defmodule Pleroma.Web.OAuth.OAuthController do
     })
   end
 
-  defp do_authorize(%Plug.Conn{} = conn, _), do: {:error, :unprocessable_content}
+  defp do_authorize(%Plug.Conn{} = conn, _) do
+    conn
+    |> put_status(:unprocessable_content)
+    |> json(%{"error" => "Missing valid client_id"})
+  end
 
   defp handle_existing_authorization(
          %Plug.Conn{assigns: %{token: %Token{} = token}} = conn,

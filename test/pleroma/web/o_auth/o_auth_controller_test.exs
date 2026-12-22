@@ -60,6 +60,25 @@ defmodule Pleroma.Web.OAuth.OAuthControllerTest do
       assert response =~ ~p"/prepare_request"
     end
 
+    test "GET /oauth/authorize returns sensible error on missing client_id paramter", %{
+      app: app,
+      conn: conn
+    } do
+      conn =
+        get(
+          conn,
+          "/oauth/authorize",
+          %{
+            "response_type" => "code",
+            "redirect_uri" => OAuthController.default_redirect_uri(app),
+            "scope" => "read"
+          }
+        )
+
+      assert response = json_response(conn, 422)
+      assert response == %{"error" => "Missing valid client_id"}
+    end
+
     test "GET /oauth/prepare_request encodes parameters as `state` and redirects", %{
       app: app,
       conn: conn
