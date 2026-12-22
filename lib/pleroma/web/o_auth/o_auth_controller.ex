@@ -78,9 +78,10 @@ defmodule Pleroma.Web.OAuth.OAuthController do
     maybe_reuse_token(conn, params, AuthHelper.get_session_user(conn))
   end
 
-  defp maybe_reuse_token(conn, params, user_id) when is_binary(user_id) do
+  defp maybe_reuse_token(conn, %{"client_id" => client_id} = params, user_id)
+       when is_binary(user_id) and is_binary(client_id) do
     with %User{} = user <- User.get_cached_by_id(user_id),
-         %App{} = app <- Repo.get_by(App, client_id: params["client_id"]),
+         %App{} = app <- Repo.get_by(App, client_id: client_id),
          {:ok, %Token{} = token} <- Token.get_preeexisting_by_app_and_user(app, user),
          {:ok, %Authorization{} = auth} <-
            Authorization.get_preeexisting_by_app_and_user(app, user) do
@@ -131,7 +132,7 @@ defmodule Pleroma.Web.OAuth.OAuthController do
 
   defp do_authorize(%Plug.Conn{} = conn, _) do
     conn
-    |> put_status(:unprocessable_content)
+    |> put_status(:bad_request)
     |> json(%{"error" => "Missing valid client_id"})
   end
 

@@ -75,7 +75,7 @@ defmodule Pleroma.Web.OAuth.OAuthControllerTest do
           }
         )
 
-      assert response = json_response(conn, 422)
+      assert response = json_response(conn, 400)
       assert response == %{"error" => "Missing valid client_id"}
     end
 
